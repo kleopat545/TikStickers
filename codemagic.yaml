@@ -1,0 +1,30 @@
+workflows:
+  ios-unsigned-ipa:
+    name: iOS unsigned IPA
+    environment:
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Install XcodeGen
+        script: brew install xcodegen
+      - name: Generate project
+        script: xcodegen
+      - name: Build unsigned archive
+        script: |
+          xcodebuild \
+            -project TikStickers.xcodeproj \
+            -scheme TikStickers \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath $CM_BUILD_DIR/build/TikStickers.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            archive
+      - name: Package IPA
+        script: |
+          mkdir -p Payload
+          cp -R "$CM_BUILD_DIR/build/TikStickers.xcarchive/Products/Applications/TikStickers.app" Payload/
+          zip -qr TikStickers-unsigned.ipa Payload
+    artifacts:
+      - TikStickers-unsigned.ipa
